@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dinevora - Table Booking & Food Ordering</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #FF512F;
+            --secondary: #DD2476;
+            --dark: #0f172a;
+            --dark-card: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --gradient: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: var(--dark);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 28px;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: var(--gradient);
+            color: #fff;
+            box-shadow: 0 10px 20px -5px rgba(255, 81, 47, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px -5px rgba(255, 81, 47, 0.6);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+        }
+
+        /* Navbar */
+        nav {
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 100;
+            padding: 20px 0;
+            transition: all 0.3s;
+        }
+
+        nav.scrolled {
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo i {
+            color: var(--primary);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: var(--text-main);
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .mobile-toggle {
+            display: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        /* Hero */
+        .hero {
+            padding: 160px 0 100px;
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -20%;
+            right: -10%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(255, 81, 47, 0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            z-index: -1;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .hero-text h1 {
+            font-size: 56px;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 24px;
+        }
+
+        .text-gradient {
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-text p {
+            font-size: 20px;
+            color: var(--text-muted);
+            margin-bottom: 40px;
+        }
+
+        .hero-btns {
+            display: flex;
+            gap: 20px;
+        }
+
+        /* App Mockup */
+        .mockup-container {
+            position: relative;
+            display: flex;
+            justify-content: center;
+        }
+
+        .app-mockup {
+            width: 300px;
+            height: 600px;
+            background: var(--dark-card);
+            border-radius: 40px;
+            border: 8px solid #334155;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+            transform: perspective(1000px) rotateY(-15deg) rotateX(5deg);
+            transition: transform 0.5s ease;
+        }
+
+        .app-mockup:hover {
+            transform: perspective(1000px) rotateY(0deg) rotateX(0deg);
+        }
+
+        .mockup-screen {
+            padding: 20px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+        }
+
+        .notch {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 25px;
+            background: #334155;
+            border-radius: 0 0 15px 15px;
+        }
+
+        .m-header {
+            margin-top: 25px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .m-hero {
+            height: 120px;
+            background: var(--gradient);
+            border-radius: 15px;
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+
+        .m-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .m-card {
+            height: 80px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+        }
+
+        .m-list {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 15px;
+        }
+
+        /* Sections */
+        section {
+            padding: 100px 0;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .section-header h2 {
+            font-size: 40px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .section-header p {
+            color: var(--text-muted);
+            font-size: 18px;
+        }
+
+        /* Features */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+        }
+
+        .feature-card {
+            background: var(--dark-card);
+            padding: 40px 30px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(255, 81, 47, 0.3);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            background: rgba(255, 81, 47, 0.1);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 24px;
+            transition: all 0.3s;
+        }
+
+        .feature-card:hover .feature-icon {
+            background: var(--gradient);
+            color: white;
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .feature-card h3 {
+            font-size: 22px;
+            margin-bottom: 15px;
+        }
+
+        .feature-card p {
+            color: var(--text-muted);
+        }
+
+        /* How it Works */
+        .steps-container {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            position: relative;
+            flex-wrap: wrap;
+        }
+
+        .steps-container::after {
+            content: '';
+            position: absolute;
+            top: 40px;
+            width: 60%;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.1);
+            z-index: -1;
+        }
+
+        .step {
+            flex: 1;
+            min-width: 250px;
+            text-align: center;
+        }
+
+        .step-num {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--dark);
+            border: 2px dashed var(--primary);
+            color: var(--primary);
+            font-size: 28px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            transition: all 0.3s;
+        }
+
+        .step:hover .step-num {
+            background: var(--gradient);
+            color: white;
+            border-style: solid;
+            transform: scale(1.1);
+            box-shadow: 0 10px 20px rgba(255, 81, 47, 0.3);
+        }
+
+        .step h3 {
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+
+        .step p {
+            color: var(--text-muted);
+        }
+
+        /* Screenshots */
+        .screenshots-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+
+        .screenshot {
+            aspect-ratio: 9/19;
+            background: var(--dark-card);
+            border-radius: 24px;
+            border: 6px solid #334155;
+            padding: 15px;
+            transition: 0.3s;
+        }
+
+        .screenshot:hover {
+            transform: translateY(-15px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Download */
+        .download-sect {
+            background: linear-gradient(135deg, rgba(255, 81, 47, 0.1) 0%, transparent 100%);
+            text-align: center;
+            padding: 120px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dl-card {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--dark-card);
+            padding: 80px 40px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        .dl-card::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(255, 81, 47, 0.1) 0%, transparent 60%);
+            transform: translate(-50%, -50%);
+            z-index: -1;
+        }
+
+        .dl-card h2 {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .dl-card p {
+            font-size: 20px;
+            color: var(--text-muted);
+            margin-bottom: 40px;
+        }
+
+        .btn-large {
+            padding: 20px 50px;
+            font-size: 20px;
+            box-shadow: 0 15px 30px -5px rgba(255, 81, 47, 0.5);
+            margin-bottom: 24px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-large:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 40px -5px rgba(255, 81, 47, 0.7);
+        }
+
+        .dl-note {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 12px 24px;
+            border-radius: 50px;
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+
+        .dl-note i {
+            color: #f59e0b;
+        }
+
+        /* Footer */
+        footer {
+            background: #080f1e;
+            padding: 60px 0 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .f-brand h3 {
+            font-size: 28px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .f-brand i {
+            color: var(--primary);
+        }
+
+        .f-brand p {
+            color: var(--text-muted);
+            max-width: 300px;
+            margin-bottom: 20px;
+        }
+
+        .socials {
+            display: flex;
+            gap: 15px;
+        }
+
+        .socials a {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            transition: 0.3s;
+        }
+
+        .socials a:hover {
+            background: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        .f-links h4 {
+            font-size: 18px;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .f-links ul {
+            list-style: none;
+        }
+
+        .f-links li {
+            margin-bottom: 12px;
+        }
+
+        .f-links a {
+            color: var(--text-muted);
+            transition: 0.3s;
+        }
+
+        .f-links a:hover {
+            color: var(--primary);
+        }
+
+        .f-bottom {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+        }
+
+        /* Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 900px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .hero-btns {
+                justify-content: center;
+            }
+
+            .steps-container::after {
+                display: none;
+            }
+
+            .screenshots-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .f-brand p {
+                margin: 0 auto 20px;
+            }
+
+            .socials {
+                justify-content: center;
+            }
+
+            .dl-card h2 {
+                font-size: 36px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero-text h1 {
+                font-size: 42px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .mobile-toggle {
+                display: block;
+            }
+
+            .nav-container .btn {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav id="navbar">
+        <div class="container nav-container">
+            <a href="#" class="logo">
+                <i class="fa-solid fa-utensils"></i> Dinevora
+            </a>
+            <div class="nav-links">
+                <a href="#home">Home</a>
+                <a href="#features">Features</a>
+                <a href="#how-it-works">How it Works</a>
+                <a href="#screenshots">Screenshots</a>
+            </div>
+            <a href="#download" class="btn btn-primary">Download App</a>
+            <i class="fa-solid fa-bars mobile-toggle"></i>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section id="home" class="hero">
+        <div class="container hero-grid">
+            <div class="hero-text reveal">
+                <h1>Book tables & order food <span class="text-gradient">effortlessly</span></h1>
+                <p>Experience the most convenient way to reserve tables and order your favorite meals with Dinevora.
+                    Fast, simple, and reliable.</p>
+                <div class="hero-btns">
+                    <a href="#download" class="btn btn-primary"><i class="fa-brands fa-android"></i> Download APK</a>
+                    <a href="#features" class="btn btn-secondary">Learn More</a>
+                </div>
+            </div>
+            <div class="mockup-container reveal  " style="transition-delay: 0.2s;  ">
+                <div class="app-mockup">
+                    <div class="notch"></div>
+                    <img src="img/home.png" alt="Dinevora App Home"
+                        style="width: 100%; height: 100%; object-fit: cover; border-radius: 32px; display: block;">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features">
+        <div class="container">
+            <div class="section-header reveal">
+                <h2>Why Choose Dinevora?</h2>
+                <p>Designed to give you the best dining experience from reservation to your last bite.</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card reveal">
+                    <div class="feature-icon"><i class="fa-solid fa-calendar-check"></i></div>
+                    <h3>Table Booking</h3>
+                    <p>Reserve the perfect table at top restaurants in seconds with instant confirmation.</p>
+                </div>
+                <div class="feature-card reveal" style="transition-delay: 0.1s;">
+                    <div class="feature-icon"><i class="fa-solid fa-burger"></i></div>
+                    <h3>Food Ordering</h3>
+                    <p>Browse menus and order meals directly to your table or for pickup.</p>
+                </div>
+                <div class="feature-card reveal" style="transition-delay: 0.2s;">
+                    <div class="feature-icon"><i class="fa-solid fa-clock"></i></div>
+                    <h3>Real-time Availability</h3>
+                    <p>Check live restaurant capacity and available slots so you never wait.</p>
+                </div>
+                <div class="feature-card reveal" style="transition-delay: 0.3s;">
+                    <div class="feature-icon"><i class="fa-solid fa-bolt"></i></div>
+                    <h3>Fast & Simple</h3>
+                    <p>A seamless, modern interface that makes dining out entirely effortless.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How it Works -->
+    <section id="how-it-works" style="background: rgba(255,255,255,0.02);">
+        <div class="container">
+            <div class="section-header reveal">
+                <h2>How It Works</h2>
+                <p>Your perfect meal is just three simple steps away.</p>
+            </div>
+            <div class="steps-container">
+                <div class="step reveal">
+                    <div class="step-num">1</div>
+                    <h3>Choose Restaurant</h3>
+                    <p>Explore nearby places, read reviews, and find your cravings.</p>
+                </div>
+                <div class="step reveal" style="transition-delay: 0.2s;">
+                    <div class="step-num">2</div>
+                    <h3>Book Table</h3>
+                    <p>Select your time slot and guest count for an instant reservation.</p>
+                </div>
+                <div class="step reveal" style="transition-delay: 0.4s;">
+                    <div class="step-num">3</div>
+                    <h3>Order Food</h3>
+                    <p>Pre-order meals so your food is ready exactly when you want it.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Screenshots -->
+    <section id="screenshots">
+        <div class="container">
+            <div class="section-header reveal">
+                <h2>App Screenshots</h2>
+                <p>A sneak peek into our elegant and friendly user interface.</p>
+            </div>
+            <div class="screenshots-grid">
+                <div class="screenshot reveal">
+                    <img src="img/home.png" alt="home 1"
+                        style="width: 100%; height: 100%; object-fit: cover; border-radius: 12px; display: block;">
+                </div>
+                <div class="screenshot reveal" style="transition-delay: 0.1s;">
+                    <img src="img/resta.png" alt="Screenshot 2"
+                        style="width: 100%; height: 100%; object-fit: cover; border-radius: 12px; display: block;">
+                </div>
+                <div class="screenshot reveal" style="transition-delay: 0.2s;">
+                    <img src="img/vendor.png" alt="Screenshot 3"
+                        style="width: 100%; height: 100%; object-fit: cover; border-radius: 12px; display: block;">
+                </div>
+                <div class="screenshot reveal" style="transition-delay: 0.3s;">
+                    <img src="img/table.png" alt="Screenshot 4"
+                        style="width: 100%; height: 100%; object-fit: cover; border-radius: 12px; display: block;">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Download CTA -->
+    <section id="download" class="download-sect">
+        <div class="container">
+            <div class="dl-card reveal">
+                <h2>Ready for better dining?</h2>
+                <p>Download Dinevora today and transform the way you experience restaurants.</p>
+                <a href="/downloads/dinevora.apk" class="btn btn-primary btn-large">
+                    <i class="fa-solid fa-download"></i> Download Dinevora APK
+                </a>
+                <br>
+                <div class="dl-note">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    Enable Install from Unknown Sources to install the app safely.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="f-brand">
+                    <h3><i class="fa-solid fa-utensils"></i> Dinevora</h3>
+                    <p>The ultimate app for modern food ordering and seamless restaurant reservations.</p>
+                    <div class="socials">
+                        <a href="#"><i class="fa-brands fa-twitter"></i></a>
+                        <a href="#"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#"><i class="fa-brands fa-facebook"></i></a>
+                    </div>
+                </div>
+                <div class="f-links">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#how-it-works">How It Works</a></li>
+                        <li><a href="#download">Download APK</a></li>
+                    </ul>
+                </div>
+                <div class="f-links">
+                    <h4>Contact</h4>
+                    <ul>
+                        <li><a href="mailto:support@dinevora.com">support@dinevora.com</a></li>
+                        <li><a href="#">Help Center</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="f-bottom">
+                &copy;
+                <script>document.write(new Date().getFullYear())</script> Dinevora. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Sticky Navbar
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) nav.classList.add('scrolled');
+            else nav.classList.remove('scrolled');
+        });
+
+        // Scroll Reveal
+        function reveal() {
+            var reveals = document.querySelectorAll('.reveal');
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                var elementVisible = 100;
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add('active');
+                }
+            }
+        }
+        window.addEventListener('scroll', reveal);
+        reveal();
+    </script>
+</body>
+
+</html>
